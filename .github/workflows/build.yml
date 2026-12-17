@@ -1,0 +1,20 @@
+name: Build SJMpress (Windows)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npm run setup
+      - run: npm run pack
+      - name: Compactar
+        run: Compress-Archive -Path release/SJMpress-win32-x64/* -DestinationPath SJMpress-Windows-x64.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: SJMpress-Windows-x64, path: SJMpress-Windows-x64.zip }

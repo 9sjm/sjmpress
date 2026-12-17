@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; media-src file:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SJMpress</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <rect width="32" height="32" rx="9" fill="url(#lg)"/>
+        <path d="M11 9.5v13l11-6.5z" fill="#fff"/>
+      </svg>
+      <span>SJM<b>press</b></span>
+    </div>
+    <button id="btnChange" class="ghost small no-drag hidden" type="button">Trocar vídeo</button>
+  </header>
+
+  <main>
+    <!-- ============ TELA 1: ESCOLHER ============ -->
+    <section id="screenHome" class="screen active">
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Escolher vídeo">
+        <div class="orb"><i></i><i></i><i></i>
+          <svg viewBox="0 0 24 24" class="orb-icon"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h1>Arraste um vídeo aqui</h1>
+        <p>ou clique para escolher no seu computador</p>
+        <button id="btnPick" class="primary big" type="button">Escolher vídeo</button>
+        <div class="formats">MP4 · MOV · MKV · AVI · WEBM · e mais</div>
+        <div id="loading" class="loading hidden"><span class="spinner"></span> Lendo o vídeo…</div>
+      </div>
+      <ul class="perks">
+        <li><span>✂️</span> Corte antes de comprimir</li>
+        <li><span>🎯</span> Escolha o tamanho final</li>
+        <li><span>🔒</span> 100% offline, nada sai do seu PC</li>
+      </ul>
+    </section>
+
+    <!-- ============ TELA 2: EDITAR ============ -->
+    <section id="screenEdit" class="screen">
+      <div class="edit-grid">
+        <div class="left">
+          <div class="card player-card">
+            <div class="player">
+              <video id="vid" preload="metadata" playsinline></video>
+              <div id="noPreview" class="no-preview hidden">
+                <img id="posterImg" alt="" />
+                <p>Prévia indisponível para esse formato.<br/>Você ainda pode cortar pela linha do tempo.</p>
+              </div>
+              <button id="btnPlay" class="play-fab" type="button" aria-label="Reproduzir">
+                <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="fileinfo">
+              <div class="fname" id="fName">—</div>
+              <div class="chips" id="fChips"></div>
+            </div>
+          </div>
+
+          <div class="card trim-card">
+            <div class="card-title">
+              <span><svg viewBox="0 0 24 24" class="ic"><circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Cortar vídeo <em>(opcional)</em></span>
+              <button id="btnResetTrim" class="link hidden" type="button">Restaurar</button>
+            </div>
+
+            <div class="timeline" id="timeline">
+              <div class="strip" id="strip"></div>
+              <div class="dim left" id="dimL"></div>
+              <div class="dim right" id="dimR"></div>
+              <div class="sel" id="sel"></div>
+              <div class="playhead" id="playhead"></div>
+              <button class="handle hs" id="hStart" type="button" aria-label="Início do corte"><i></i></button>
+              <button class="handle he" id="hEnd" type="button" aria-label="Fim do corte"><i></i></button>
+            </div>
+
+            <div class="trim-row">
+              <div class="tfield">
+                <label for="tStart">Início</label>
+                <input id="tStart" class="time" value="0:00.0" inputmode="decimal" spellcheck="false" />
+                <button id="btnSetStart" class="mini" type="button" title="Usar o ponto atual (tecla [ )">Começar aqui</button>
+              </div>
+              <div class="tlen" id="tLen">0:00</div>
+              <div class="tfield right">
+                <button id="btnSetEnd" class="mini" type="button" title="Usar o ponto atual (tecla ] )">Terminar aqui</button>
+                <input id="tEnd" class="time" value="0:00.0" inputmode="decimal" spellcheck="false" />
+                <label for="tEnd">Fim</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="card opts">
+            <div class="seg" id="segMode">
+              <button type="button" data-mode="quality" class="on">Qualidade</button>
+              <button type="button" data-mode="size">Tamanho exato</button>
+              <i class="seg-pill"></i>
+            </div>
+
+            <div id="paneQuality" class="pane">
+              <div id="presets" class="presets"></div>
+            </div>
+
+            <div id="paneSize" class="pane hidden">
+              <p class="hint">Quanto o arquivo final pode pesar?</p>
+              <div class="mbchips" id="mbChips"></div>
+              <div class="mbcustom">
+                <input id="mbInput" type="number" min="1" max="2000" step="1" value="16" />
+                <span>MB</span>
+              </div>
+              <div id="sizeNote" class="note"></div>
+            </div>
+
+            <button id="btnMore" class="disclose" type="button" aria-expanded="false">
+              Mais opções <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="more" class="more">
+              <div class="more-inner">
+                <div class="row"><span>Resolução</span>
+                  <div class="pills" id="pHeight">
+                    <button type="button" data-v="0" class="on">Original</button>
+                    <button type="button" data-v="1080">1080p</button>
+                    <button type="button" data-v="720">720p</button>
+                    <button type="button" data-v="480">480p</button>
+                  </div>
+                </div>
+                <div class="row"><span>Formato</span>
+                  <div class="pills" id="pCodec">
+                    <button type="button" data-v="h264" class="on" title="Funciona em qualquer aparelho">Compatível</button>
+                    <button type="button" data-v="h265" title="Arquivo ~30% menor, mas nem todo aparelho abre">Menor (H.265)</button>
+                  </div>
+                </div>
+                <div class="row"><span>Velocidade</span>
+                  <div class="pills" id="pSpeed">
+                    <button type="button" data-v="veryfast">Rápida</button>
+                    <button type="button" data-v="medium" class="on">Normal</button>
+                    <button type="button" data-v="slow">Melhor</button>
+                  </div>
+                </div>
+                <label class="check"><input type="checkbox" id="cMute" /><i></i> Remover o som</label>
+                <label class="check hidden" id="lblHw"><input type="checkbox" id="cHw" /><i></i> <span id="hwText">Usar placa de vídeo (mais rápido)</span></label>
+                <div class="row"><span>Salvar em</span>
+                  <button id="btnDir" class="mini wide" type="button">Mesma pasta do vídeo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="actionbar">
+        <div class="summary" id="summary"></div>
+        <button id="btnGo" class="primary big glow" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Comprimir
+        </button>
+      </footer>
+    </section>
+
+    <!-- ============ TELA 3: PROGRESSO ============ -->
+    <section id="screenWork" class="screen">
+      <div class="work">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 200 200">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+            <circle cx="100" cy="100" r="88" class="ring-bg"/>
+            <circle cx="100" cy="100" r="88" class="ring-fg" id="ringFg"/>
+          </svg>
+          <div class="ring-text"><b id="pPct">0</b><small>%</small></div>
+          <i class="pulse"></i>
+        </div>
+        <h2 id="workTitle">Comprimindo…</h2>
+        <p class="muted" id="workSub">Preparando</p>
+        <button id="btnCancel" class="ghost" type="button">Cancelar</button>
+      </div>
+    </section>
+
+    <!-- ============ TELA 4: PRONTO ============ -->
+    <section id="screenDone" class="screen">
+      <div class="done">
+        <div class="confetti" id="confetti"></div>
+        <svg class="check-big" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" class="cc"/><path d="m24 41 11 11 22-24" class="cp"/></svg>
+        <h2 id="doneTitle">Pronto!</h2>
+        <div class="compare">
+          <div class="cbox"><small>Antes</small><b id="dBefore">—</b></div>
+          <svg viewBox="0 0 24 24" class="arrow"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="cbox hi"><small>Depois</small><b id="dAfter">—</b></div>
+        </div>
+        <div class="saved" id="dSaved"></div>
+        <p class="muted path" id="dPath"></p>
+        <div class="done-actions">
+          <button id="btnOpenFolder" class="primary" type="button">Mostrar na pasta</button>
+          <button id="btnPlayOut" class="ghost" type="button">Reproduzir</button>
+          <button id="btnAgain" class="ghost" type="button">Comprimir outro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="dragVeil" class="dragveil"><div>Solte o vídeo aqui</div></div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "name": "sjmpress",
+  "productName": "SJMpress",
+  "version": "1.0.0",
+  "description": "SJMpress — comprima e corte vídeos de forma simples e rápida.",
+  "main": "main.js",
+  "author": "SJMpress",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "setup": "node scripts/copy-bin.js",
+    "dist": "npm run setup && electron-builder --win nsis portable --x64",
+    "pack": "npm run setup && node scripts/pack-win.js"
+  },
+  "build": {
+    "appId": "com.sjmpress.app",
+    "productName": "SJMpress",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "*.exe"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SJMpress"
+    }
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.1",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "resedit": "^3.1.1"
+  }
+}
