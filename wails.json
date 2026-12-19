@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "SJMpress",
+  "outputfilename": "SJMpress",
+  "frontend:dir": "frontend",
+  "info": {
+    "companyName": "SJMpress",
+    "productName": "SJMpress",
+    "productVersion": "2.0.0",
+    "copyright": "SJMpress",
+    "comments": "Comprima e corte videos de forma simples"
+  }
+}

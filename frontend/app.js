@@ -489,14 +489,15 @@ $('#drop').addEventListener('click', async (e) => {
 $('#drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#drop').click(); } });
 
 let dragDepth = 0;
-window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; if (!S.busy) $('#dragVeil').classList.add('show'); });
-window.addEventListener('dragleave', (e) => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dragVeil').classList.remove('show'); });
+const veil = () => $('#dragVeil');
+window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; if (!S.busy) veil().classList.add('show'); });
+window.addEventListener('dragleave', (e) => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) veil().classList.remove('show'); });
 window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dragDepth = 0; $('#dragVeil').classList.remove('show');
-  const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (f) openPath(window.sjm.pathFor(f));
+window.addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; veil().classList.remove('show'); });
+// No app para Windows, o caminho do arquivo arrastado chega pelo próprio programa
+window.sjm.onFileDrop((paths) => {
+  dragDepth = 0; veil().classList.remove('show');
+  if (paths && paths[0]) openPath(paths[0]);
 });
 
 /* ====================================================================

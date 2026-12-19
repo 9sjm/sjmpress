@@ -1,8 +1,6 @@
 name: Build SJMpress (Windows)
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 permissions:
   contents: write
 jobs:
@@ -10,19 +8,46 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install
-      - run: npm run setup
-      - run: npm run pack
-      - name: Compactar
-        run: Compress-Archive -Path release/SJMpress-win32-x64 -DestinationPath SJMpress-Windows-x64.zip
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Baixar o FFmpeg e compactar para embutir no .exe
         shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-win32-x64.gz" -OutFile ffmpeg.gz
+          python -c "import gzip,lzma; d=gzip.open('ffmpeg.gz','rb').read(); open('internal/engine/ffmpeg.exe.xz','wb').write(lzma.compress(d, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=9|lzma.PRESET_EXTREME)); print('ffmpeg.exe bytes:', len(d))"
+          Get-Item internal/engine/ffmpeg.exe.xz | Select-Object Name, Length
+
+      - name: Instalar dependências e o Wails
+        shell: pwsh
+        run: |
+          go get github.com/wailsapp/wails/v2@latest
+          go get github.com/ulikunitz/xz@latest
+          go mod tidy
+          go install github.com/wailsapp/wails/v2/cmd/wails@latest
+
+      - name: Testes do leitor de vídeo
+        shell: pwsh
+        run: go test ./internal/engine/ -run Parse -count=1
+
+      - name: Compilar o SJMpress.exe
+        shell: pwsh
+        run: wails build -clean -platform windows/amd64 -ldflags "-s -w" -trimpath -skipbindings
+
+      - name: Conferir o resultado
+        shell: pwsh
+        run: Get-ChildItem build/bin | Select-Object Name, Length
+
       - uses: actions/upload-artifact@v4
-        with: { name: SJMpress-Windows-x64, path: SJMpress-Windows-x64.zip }
+        with:
+          name: SJMpress-Windows-x64
+          path: build/bin/SJMpress.exe
+
       - name: Publicar release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" SJMpress-Windows-x64.zip --target "${{ github.sha }}" --title "SJMpress v1.0.${{ github.run_number }}" --notes "Baixe o zip, descompacte e abra SJMpress.exe dentro da pasta (Windows 10 ou 11, 64 bits). Se o Windows avisar sobre app desconhecido, clique em Mais informacoes e depois em Executar assim mesmo."
+          gh release create "v2.0.${{ github.run_number }}" build/bin/SJMpress.exe --target "${{ github.sha }}" --title "SJMpress v2.0.${{ github.run_number }}" --notes "Baixe o SJMpress.exe e abra. Um arquivo só, sem instalar nada (Windows 10 ou 11, 64 bits). Se o Windows avisar sobre app desconhecido, clique em Mais informacoes e depois em Executar assim mesmo."
