@@ -7,55 +7,65 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="bg"><i class="grid"></i><i class="glow g1"></i><i class="glow g2"></i><i class="scan"></i><i class="vignette"></i></div>
 
-  <header class="titlebar">
+  <!-- Barra própria (sem a janela do Windows) -->
+  <header class="titlebar" id="titlebar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-        <rect width="32" height="32" rx="9" fill="url(#lg)"/>
-        <path d="M11 9.5v13l11-6.5z" fill="#fff"/>
-      </svg>
-      <span>SJM<b>press</b></span>
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7.5v9l7-4.5z" fill="currentColor"/></svg>
+      <span>SJM<b>PRESS</b></span>
     </div>
-    <button id="btnChange" class="ghost small no-drag hidden" type="button">Trocar vídeo</button>
+    <div class="tb-right">
+      <button id="btnChange" class="tbtn text nodrag hidden" type="button">Trocar vídeo</button>
+      <button id="btnMin" class="wbtn nodrag" type="button" aria-label="Minimizar"><svg viewBox="0 0 12 12"><path d="M1 6h10" /></svg></button>
+      <button id="btnMax" class="wbtn nodrag" type="button" aria-label="Maximizar"><svg viewBox="0 0 12 12"><path d="M1.5 1.5h9v9h-9z" /></svg></button>
+      <button id="btnClose" class="wbtn close nodrag" type="button" aria-label="Fechar"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1 1 11" /></svg></button>
+    </div>
   </header>
 
   <main>
-    <!-- ============ TELA 1: ESCOLHER ============ -->
+    <!-- ============ 1: ESCOLHER ============ -->
     <section id="screenHome" class="screen active">
-      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Escolher vídeo">
-        <div class="orb"><i></i><i></i><i></i>
-          <svg viewBox="0 0 24 24" class="orb-icon"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div id="drop" class="drop hud" tabindex="0" role="button" aria-label="Escolher vídeo">
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <i class="sweep"></i>
+        <div class="mark">
+          <svg viewBox="0 0 64 64"><path d="M32 46V14M32 14 18 28M32 14l14 14M12 52h40" /></svg>
         </div>
-        <h1>Arraste um vídeo aqui</h1>
-        <p>ou clique para escolher no seu computador</p>
-        <button id="btnPick" class="primary big" type="button">Escolher vídeo</button>
-        <div class="formats">MP4 · MOV · MKV · AVI · WEBM · e mais</div>
-        <div id="loading" class="loading hidden"><span class="spinner"></span> Lendo o vídeo…</div>
+        <h1>SOLTE O VÍDEO AQUI</h1>
+        <p>ou clique para escolher no computador</p>
+        <button id="btnPick" class="btn big" type="button"><span>ESCOLHER VÍDEO</span></button>
+        <div class="formats">MP4 · MOV · MKV · AVI · WEBM</div>
+        <div id="loading" class="loading hidden"><span class="spinner"></span> LENDO O VÍDEO…</div>
       </div>
-      <ul class="perks">
-        <li><span>✂️</span> Corte antes de comprimir</li>
-        <li><span>🎯</span> Escolha o tamanho final</li>
-        <li><span>🔒</span> 100% offline, nada sai do seu PC</li>
-      </ul>
+      <div class="tag-row"><span>COMPRIME</span><i></i><span>CORTA</span><i></i><span>100% OFFLINE</span></div>
     </section>
 
-    <!-- ============ TELA 2: EDITAR ============ -->
+    <!-- ============ 2: EDITAR ============ -->
     <section id="screenEdit" class="screen">
       <div class="edit-grid">
         <div class="left">
-          <div class="card player-card">
-            <div class="player">
+          <div class="panel hud player-card">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+            <div class="player" id="player">
               <video id="vid" preload="metadata" playsinline></video>
               <div id="noPreview" class="no-preview hidden">
                 <img id="posterImg" alt="" />
-                <p>Prévia indisponível para esse formato.<br/>Você ainda pode cortar pela linha do tempo.</p>
+                <p>PRÉVIA INDISPONÍVEL NESSE FORMATO<br/><small>você ainda pode cortar pela linha do tempo</small></p>
               </div>
-              <button id="btnPlay" class="play-fab" type="button" aria-label="Reproduzir">
-                <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
-              </button>
+              <div class="pbar" id="pbar">
+                <button id="btnPlay" class="pbtn" type="button" aria-label="Reproduzir">
+                  <svg viewBox="0 0 24 24" class="i-play"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 24 24" class="i-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+                </button>
+                <span class="ptime" id="curTime">0:00.0</span>
+                <div class="seek" id="seek"><i class="seek-sel" id="seekSel"></i><i class="seek-fill" id="seekFill"></i><i class="seek-knob" id="seekKnob"></i></div>
+                <span class="ptime mut" id="durTime">0:00</span>
+                <button id="btnFs" class="pbtn" type="button" aria-label="Tela cheia" title="Tela cheia (F)">
+                  <svg viewBox="0 0 24 24" class="i-enter"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  <svg viewBox="0 0 24 24" class="i-exit"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+              </div>
             </div>
             <div class="fileinfo">
               <div class="fname" id="fName">—</div>
@@ -63,10 +73,11 @@
             </div>
           </div>
 
-          <div class="card trim-card">
-            <div class="card-title">
-              <span><svg viewBox="0 0 24 24" class="ic"><circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Cortar vídeo <em>(opcional)</em></span>
-              <button id="btnResetTrim" class="link hidden" type="button">Restaurar</button>
+          <div class="panel hud trim-card">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+            <div class="panel-title">
+              <span>CORTAR <em>opcional</em></span>
+              <button id="btnResetTrim" class="link hidden" type="button">RESTAURAR</button>
             </div>
 
             <div class="timeline" id="timeline">
@@ -81,25 +92,26 @@
 
             <div class="trim-row">
               <div class="tfield">
-                <label for="tStart">Início</label>
+                <label for="tStart">INÍCIO</label>
                 <input id="tStart" class="time" value="0:00.0" inputmode="decimal" spellcheck="false" />
-                <button id="btnSetStart" class="mini" type="button" title="Usar o ponto atual (tecla [ )">Começar aqui</button>
+                <button id="btnSetStart" class="mini" type="button" title="Usar o ponto atual (tecla [ )">AQUI</button>
               </div>
               <div class="tlen" id="tLen">0:00</div>
               <div class="tfield right">
-                <button id="btnSetEnd" class="mini" type="button" title="Usar o ponto atual (tecla ] )">Terminar aqui</button>
+                <button id="btnSetEnd" class="mini" type="button" title="Usar o ponto atual (tecla ] )">AQUI</button>
                 <input id="tEnd" class="time" value="0:00.0" inputmode="decimal" spellcheck="false" />
-                <label for="tEnd">Fim</label>
+                <label for="tEnd">FIM</label>
               </div>
             </div>
           </div>
         </div>
 
         <div class="right">
-          <div class="card opts">
+          <div class="panel hud opts">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
             <div class="seg" id="segMode">
-              <button type="button" data-mode="quality" class="on">Qualidade</button>
-              <button type="button" data-mode="size">Tamanho exato</button>
+              <button type="button" data-mode="quality" class="on">QUALIDADE</button>
+              <button type="button" data-mode="size">TAMANHO EXATO</button>
               <i class="seg-pill"></i>
             </div>
 
@@ -108,7 +120,7 @@
             </div>
 
             <div id="paneSize" class="pane hidden">
-              <p class="hint">Quanto o arquivo final pode pesar?</p>
+              <p class="hint">PESO MÁXIMO DO ARQUIVO FINAL</p>
               <div class="mbchips" id="mbChips"></div>
               <div class="mbcustom">
                 <input id="mbInput" type="number" min="1" max="2000" step="1" value="16" />
@@ -118,35 +130,35 @@
             </div>
 
             <button id="btnMore" class="disclose" type="button" aria-expanded="false">
-              Mais opções <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              MAIS OPÇÕES <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             </button>
             <div id="more" class="more">
               <div class="more-inner">
-                <div class="row"><span>Resolução</span>
+                <div class="row"><span>RESOLUÇÃO</span>
                   <div class="pills" id="pHeight">
-                    <button type="button" data-v="0" class="on">Original</button>
+                    <button type="button" data-v="0" class="on">ORIGINAL</button>
                     <button type="button" data-v="1080">1080p</button>
                     <button type="button" data-v="720">720p</button>
                     <button type="button" data-v="480">480p</button>
                   </div>
                 </div>
-                <div class="row"><span>Formato</span>
+                <div class="row"><span>FORMATO</span>
                   <div class="pills" id="pCodec">
-                    <button type="button" data-v="h264" class="on" title="Funciona em qualquer aparelho">Compatível</button>
-                    <button type="button" data-v="h265" title="Arquivo ~30% menor, mas nem todo aparelho abre">Menor (H.265)</button>
+                    <button type="button" data-v="h264" class="on" title="Funciona em qualquer aparelho">COMPATÍVEL</button>
+                    <button type="button" data-v="h265" title="Arquivo ~30% menor, mas nem todo aparelho abre">H.265 MENOR</button>
                   </div>
                 </div>
-                <div class="row"><span>Velocidade</span>
+                <div class="row"><span>VELOCIDADE</span>
                   <div class="pills" id="pSpeed">
-                    <button type="button" data-v="veryfast">Rápida</button>
-                    <button type="button" data-v="medium" class="on">Normal</button>
-                    <button type="button" data-v="slow">Melhor</button>
+                    <button type="button" data-v="veryfast">RÁPIDA</button>
+                    <button type="button" data-v="medium" class="on">NORMAL</button>
+                    <button type="button" data-v="slow">MELHOR</button>
                   </div>
                 </div>
-                <label class="check"><input type="checkbox" id="cMute" /><i></i> Remover o som</label>
-                <label class="check hidden" id="lblHw"><input type="checkbox" id="cHw" /><i></i> <span id="hwText">Usar placa de vídeo (mais rápido)</span></label>
-                <div class="row"><span>Salvar em</span>
-                  <button id="btnDir" class="mini wide" type="button">Mesma pasta do vídeo</button>
+                <label class="check"><input type="checkbox" id="cMute" /><i></i> REMOVER O SOM</label>
+                <label class="check hidden" id="lblHw"><input type="checkbox" id="cHw" /><i></i> <span id="hwText">USAR PLACA DE VÍDEO</span></label>
+                <div class="row"><span>SALVAR EM</span>
+                  <button id="btnDir" class="mini wide" type="button">MESMA PASTA DO VÍDEO</button>
                 </div>
               </div>
             </div>
@@ -154,56 +166,65 @@
         </div>
       </div>
 
-      <footer class="actionbar">
+      <footer class="actionbar hud">
+        <i class="c tl"></i><i class="c br"></i>
         <div class="summary" id="summary"></div>
-        <button id="btnGo" class="primary big glow" type="button">
-          <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Comprimir
+        <button id="btnGo" class="btn big go" type="button">
+          <span><svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>COMPRIMIR</span>
         </button>
       </footer>
     </section>
 
-    <!-- ============ TELA 3: PROGRESSO ============ -->
+    <!-- ============ 3: PROGRESSO ============ -->
     <section id="screenWork" class="screen">
       <div class="work">
         <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 200 200">
-            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-            <circle cx="100" cy="100" r="88" class="ring-bg"/>
-            <circle cx="100" cy="100" r="88" class="ring-fg" id="ringFg"/>
+          <svg class="ring" viewBox="0 0 300 300">
+            <defs>
+              <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <circle cx="150" cy="150" r="144" class="ring-dash"/>
+            <g id="ticks" class="ticks"></g>
+            <circle cx="150" cy="150" r="100" class="ring-bg"/>
+            <circle cx="150" cy="150" r="100" class="ring-fg" id="ringFg" filter="url(#glow)"/>
+            <circle cx="150" cy="150" r="86" class="ring-spin"/>
           </svg>
           <div class="ring-text"><b id="pPct">0</b><small>%</small></div>
-          <i class="pulse"></i>
         </div>
-        <h2 id="workTitle">Comprimindo…</h2>
-        <p class="muted" id="workSub">Preparando</p>
-        <button id="btnCancel" class="ghost" type="button">Cancelar</button>
+        <h2 id="workTitle">COMPRIMINDO</h2>
+        <div class="stats">
+          <div class="stat"><small>VELOCIDADE</small><b id="stSpeed">—</b></div>
+          <div class="stat"><small>RESTANTE</small><b id="stEta">—</b></div>
+          <div class="stat"><small>ETAPA</small><b id="stPass">1/1</b></div>
+        </div>
+        <div class="bar"><i id="barFill"></i></div>
+        <button id="btnCancel" class="btn ghost" type="button"><span>CANCELAR</span></button>
       </div>
     </section>
 
-    <!-- ============ TELA 4: PRONTO ============ -->
+    <!-- ============ 4: PRONTO ============ -->
     <section id="screenDone" class="screen">
       <div class="done">
         <div class="confetti" id="confetti"></div>
-        <svg class="check-big" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" class="cc"/><path d="m24 41 11 11 22-24" class="cp"/></svg>
-        <h2 id="doneTitle">Pronto!</h2>
+        <svg class="check-big" viewBox="0 0 90 90"><rect x="4" y="4" width="82" height="82" class="cc"/><path d="m24 46 15 15 28-32" class="cp"/></svg>
+        <h2 id="doneTitle">PRONTO</h2>
         <div class="compare">
-          <div class="cbox"><small>Antes</small><b id="dBefore">—</b></div>
-          <svg viewBox="0 0 24 24" class="arrow"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="cbox hi"><small>Depois</small><b id="dAfter">—</b></div>
+          <div class="cbox"><small>ANTES</small><b id="dBefore">—</b></div>
+          <svg viewBox="0 0 24 24" class="arrow"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="cbox hi"><small>DEPOIS</small><b id="dAfter">—</b></div>
         </div>
         <div class="saved" id="dSaved"></div>
-        <p class="muted path" id="dPath"></p>
+        <p class="path" id="dPath"></p>
         <div class="done-actions">
-          <button id="btnOpenFolder" class="primary" type="button">Mostrar na pasta</button>
-          <button id="btnPlayOut" class="ghost" type="button">Reproduzir</button>
-          <button id="btnAgain" class="ghost" type="button">Comprimir outro</button>
+          <button id="btnOpenFolder" class="btn" type="button"><span>MOSTRAR NA PASTA</span></button>
+          <button id="btnPlayOut" class="btn ghost" type="button"><span>REPRODUZIR</span></button>
+          <button id="btnAgain" class="btn ghost" type="button"><span>COMPRIMIR OUTRO</span></button>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="dragVeil" class="dragveil"><div>Solte o vídeo aqui</div></div>
+  <div id="dragVeil" class="dragveil"><div>SOLTE O VÍDEO</div></div>
   <div id="toast" class="toast"></div>
   <script src="bridge.js"></script>
   <script src="app.js"></script>

@@ -46,6 +46,12 @@
     open: (p) => call('Open', p),
     onProgress: (cb) => onEvent('job:progress', cb),
     onDone: (cb) => onEvent('job:done', cb),
+    win: {
+      minimise: () => { if (hasRuntime()) window.runtime.WindowMinimise(); },
+      toggleMax: () => { if (hasRuntime()) window.runtime.WindowToggleMaximise(); },
+      close: () => { if (hasRuntime()) window.runtime.Quit(); },
+      fullscreen: (on) => { if (hasRuntime()) (on ? window.runtime.WindowFullscreen() : window.runtime.WindowUnfullscreen()); },
+    },
     onFileDrop: (cb) => whenReady(() => {
       if (window.runtime && window.runtime.OnFileDrop) window.runtime.OnFileDrop((x, y, paths) => cb(paths), false);
     }),

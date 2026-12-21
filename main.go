@@ -22,7 +22,8 @@ func main() {
 		Height:           740,
 		MinWidth:         940,
 		MinHeight:        660,
-		BackgroundColour: &options.RGBA{R: 10, G: 10, B: 20, A: 255},
+		Frameless:        true, // sem a janela do Windows: a barra é desenhada pelo próprio app
+		BackgroundColour: &options.RGBA{R: 6, G: 2, B: 3, A: 255},
 		AssetServer:      &assetserver.Options{Assets: assets},
 		OnStartup:        app.startup,
 		OnShutdown:       app.shutdown,

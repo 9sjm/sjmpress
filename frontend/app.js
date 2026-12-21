@@ -7,9 +7,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const MIN_CLIP = 0.5;
 
 const PRESETS = [
-  { id: 'balanced', emoji: '⚖️', name: 'Equilibrado', desc: 'Ótimo para quase tudo', crf: 26, height: 0, tag: 'Recomendado' },
-  { id: 'high', emoji: '💎', name: 'Alta qualidade', desc: 'Parece igual ao original', crf: 22, height: 0 },
-  { id: 'small', emoji: '📦', name: 'Menor tamanho', desc: 'Ideal para enviar rápido', crf: 31, height: 720 },
+  { id: 'balanced', name: 'Equilibrado', desc: 'Ótimo para quase tudo', crf: 26, height: 0, tag: 'Recomendado' },
+  { id: 'high', name: 'Alta qualidade', desc: 'Parece igual ao original', crf: 22, height: 0 },
+  { id: 'small', name: 'Menor tamanho', desc: 'Ideal para enviar rápido', crf: 31, height: 720 },
 ];
 const MB_CHIPS = [
   { mb: 8, sub: 'bem leve' },
@@ -98,6 +98,7 @@ function setupEditor() {
   const i = S.info;
   $('#fName').textContent = i.name;
   $('#fName').title = i.path;
+  $('#durTime').textContent = fmtTime(i.duration, false);
   $('#fChips').innerHTML = [fmtSize(i.size), `${i.width}×${i.height}`, fmtTime(i.duration, false)]
     .map((t) => `<span>${t}</span>`).join('');
 
@@ -140,6 +141,7 @@ const tl = $('#timeline');
 vid.addEventListener('error', () => $('#noPreview').classList.remove('hidden'));
 vid.addEventListener('loadeddata', () => { $('#noPreview').classList.add('hidden'); vid.currentTime = S.start; });
 
+const player = $('#player');
 function togglePlay() {
   if (!S.info) return;
   if (vid.paused) {
@@ -149,13 +151,50 @@ function togglePlay() {
 }
 $('#btnPlay').addEventListener('click', togglePlay);
 vid.addEventListener('click', togglePlay);
-vid.addEventListener('play', () => $('#btnPlay').classList.add('playing'));
-vid.addEventListener('pause', () => $('#btnPlay').classList.remove('playing'));
+vid.addEventListener('dblclick', () => setFullscreen(!player.classList.contains('fs')));
+vid.addEventListener('play', () => player.classList.add('playing'));
+vid.addEventListener('pause', () => player.classList.remove('playing'));
+
+/* ---- tela cheia: o vídeo ocupa o monitor inteiro ---- */
+let idleTimer;
+function wake() {
+  player.classList.remove('idle');
+  clearTimeout(idleTimer);
+  if (player.classList.contains('fs')) idleTimer = setTimeout(() => player.classList.add('idle'), 2500);
+}
+function setFullscreen(on) {
+  if (on && !S.info) return;
+  player.classList.toggle('fs', on);
+  document.body.classList.toggle('is-fs', on);
+  window.sjm.win.fullscreen(on);
+  wake();
+}
+$('#btnFs').addEventListener('click', () => setFullscreen(!player.classList.contains('fs')));
+player.addEventListener('mousemove', wake);
+
+/* ---- barra de busca do player ---- */
+const seek = $('#seek');
+function seekTo(ev) {
+  const r = seek.getBoundingClientRect();
+  vid.currentTime = clamp((ev.clientX - r.left) / r.width, 0, 1) * S.info.duration;
+}
+seek.addEventListener('pointerdown', (e) => {
+  if (!S.info) return;
+  seek.setPointerCapture(e.pointerId);
+  seekTo(e);
+  const up = () => { seek.removeEventListener('pointermove', seekTo); seek.removeEventListener('pointerup', up); };
+  seek.addEventListener('pointermove', seekTo);
+  seek.addEventListener('pointerup', up);
+});
 
 function frame() {
   if (S.info) {
     if (!vid.paused && vid.currentTime >= S.end) { vid.pause(); vid.currentTime = S.end; }
-    $('#playhead').style.left = `${(vid.currentTime / S.info.duration) * 100}%`;
+    const pct = (vid.currentTime / S.info.duration) * 100;
+    $('#playhead').style.left = `${pct}%`;
+    $('#seekFill').style.width = `${pct}%`;
+    $('#seekKnob').style.left = `${pct}%`;
+    $('#curTime').textContent = fmtTime(vid.currentTime);
   }
   requestAnimationFrame(frame);
 }
@@ -170,6 +209,8 @@ function updateTimeline(source) {
   $('#sel').style.width = `${b - a}%`;
   $('#hStart').style.left = `${a}%`;
   $('#hEnd').style.left = `${b}%`;
+  $('#seekSel').style.left = `${a}%`;
+  $('#seekSel').style.width = `${b - a}%`;
   if (source !== 'tStart') $('#tStart').value = fmtTime(S.start);
   if (source !== 'tEnd') $('#tEnd').value = fmtTime(S.end);
   const len = $('#tLen');
@@ -243,6 +284,8 @@ $('#btnResetTrim').addEventListener('click', () => { S.start = 0; S.end = S.info
 
 window.addEventListener('keydown', (e) => {
   if (!$('#screenEdit').classList.contains('active') || e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && player.classList.contains('fs')) { setFullscreen(false); return; }
+  if (e.key === 'f' || e.key === 'F') { setFullscreen(!player.classList.contains('fs')); return; }
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   if (e.key === '[') setStart(vid.currentTime, false);
   if (e.key === ']') setEnd(vid.currentTime, false);
@@ -254,8 +297,8 @@ window.addEventListener('keydown', (e) => {
 function buildPresets() {
   $('#presets').innerHTML = PRESETS.map((p) => `
     <button type="button" class="preset ${p.id === S.preset ? 'on' : ''}" data-id="${p.id}">
-      <span class="em">${p.emoji}</span>
-      <span><b>${p.name}</b><small>${p.desc}</small></span>
+      <span class="idx">0${PRESETS.indexOf(p) + 1}</span>
+      <span><b>${p.name.toUpperCase()}</b><small>${p.desc}</small></span>
       ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
       <span class="tick"></span>
     </button>`).join('');
@@ -332,9 +375,9 @@ function updateSummary() {
   const len = S.end - S.start;
   const trimmed = S.start > 0.05 || S.end < S.info.duration - 0.05;
   const parts = [];
-  parts.push(trimmed ? `Trecho de <b>${fmtTime(len, false)}</b> (de ${fmtTime(S.info.duration, false)})` : `Vídeo inteiro · <b>${fmtTime(len, false)}</b>`);
-  if (S.mode === 'size') parts.push(`Alvo: <b>≈ ${S.mb} MB</b>`);
-  else parts.push(`Modo: <b>${PRESETS.find((p) => p.id === S.preset).name}</b>`);
+  parts.push(trimmed ? `Trecho <b>${fmtTime(len, false)}</b> de ${fmtTime(S.info.duration, false)}` : `Vídeo inteiro <b>${fmtTime(len, false)}</b>`);
+  if (S.mode === 'size') parts.push(`Alvo <b>≈ ${S.mb} MB</b>`);
+  else parts.push(`Modo <b>${PRESETS.find((p) => p.id === S.preset).name}</b>`);
   $('#summary').innerHTML = parts.join('<br>');
 
   // nota do modo "tamanho exato"
@@ -361,6 +404,7 @@ function updateSummary() {
 $('#btnGo').addEventListener('click', async () => {
   if (!S.info || S.busy) return;
   vid.pause();
+  setFullscreen(false);
   const preset = PRESETS.find((p) => p.id === S.preset);
   const res = await window.sjm.start({
     input: S.info.path, inputSize: S.info.size, duration: S.info.duration, hasAudio: S.info.hasAudio,
@@ -375,33 +419,58 @@ $('#btnGo').addEventListener('click', async () => {
   show('screenWork');
 });
 
-const CIRC = 2 * Math.PI * 88;
+const CIRC = 2 * Math.PI * 100;
+const TICKS = 90;
+(function buildTicks() {
+  const g = $('#ticks');
+  const NS = 'http://www.w3.org/2000/svg';
+  for (let i = 0; i < TICKS; i++) {
+    const a = (i / TICKS) * Math.PI * 2 - Math.PI / 2;
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', 150 + Math.cos(a) * 118); l.setAttribute('y1', 150 + Math.sin(a) * 118);
+    l.setAttribute('x2', 150 + Math.cos(a) * 131); l.setAttribute('y2', 150 + Math.sin(a) * 131);
+    g.appendChild(l);
+  }
+})();
+function setTicks(p) {
+  const on = Math.floor((p / 100) * TICKS);
+  $$('#ticks line').forEach((l, i) => l.classList.toggle('on', i < on));
+}
+function fmtShort(s) {
+  if (s == null || !isFinite(s)) return '—';
+  if (s < 5) return '< 5 s';
+  if (s < 60) return `${Math.round(s)} s`;
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+}
 function resetProgress() {
-  $('#ringFg').style.transition = 'none';
-  $('#ringFg').style.strokeDashoffset = CIRC;
-  void $('#ringFg').getBoundingClientRect();
-  $('#ringFg').style.transition = '';
+  const fg = $('#ringFg');
+  fg.style.transition = 'none';
+  fg.style.strokeDashoffset = CIRC;
+  void fg.getBoundingClientRect();
+  fg.style.transition = '';
+  setTicks(0);
   $('#pPct').textContent = '0';
-  $('#workTitle').textContent = 'Comprimindo…';
-  $('#workSub').textContent = 'Preparando';
+  $('#barFill').style.width = '0%';
+  $('#workTitle').textContent = 'PREPARANDO';
+  $('#stSpeed').textContent = '—';
+  $('#stEta').textContent = '—';
+  $('#stPass').textContent = '1/1';
 }
 
-let shownPct = 0;
 window.sjm.onProgress((d) => {
   const p = clamp(d.percent, 0, 100);
   $('#ringFg').style.strokeDashoffset = CIRC * (1 - p / 100);
-  shownPct = p;
+  setTicks(p);
+  $('#barFill').style.width = `${p}%`;
   $('#pPct').textContent = Math.floor(p);
-  $('#workTitle').textContent = d.passes === 2 && d.pass === 1 ? 'Analisando o vídeo…' : 'Comprimindo…';
-  const bits = [];
-  if (d.passes === 2) bits.push(`Etapa ${d.pass} de 2`);
-  if (d.speed && d.speed !== 'N/A') bits.push(d.speed);
-  const eta = fmtEta(d.eta);
-  if (eta) bits.push(eta);
-  $('#workSub').textContent = bits.join(' · ') || 'Trabalhando';
+  $('#workTitle').textContent = d.passes === 2 && d.pass === 1 ? 'ANALISANDO' : 'COMPRIMINDO';
+  $('#stSpeed').textContent = d.speed && d.speed !== 'N/A' ? d.speed : '—';
+  $('#stEta').textContent = fmtShort(d.eta);
+  $('#stPass').textContent = `${d.pass}/${d.passes}`;
 });
 
-$('#btnCancel').addEventListener('click', () => { $('#workSub').textContent = 'Cancelando…'; window.sjm.cancel(); });
+$('#btnCancel').addEventListener('click', () => { $('#workTitle').textContent = 'CANCELANDO'; window.sjm.cancel(); });
 
 function countUp(el, to, fmt, ms = 1100) {
   const t0 = performance.now();
@@ -417,7 +486,7 @@ function countUp(el, to, fmt, ms = 1100) {
 function confetti() {
   const box = $('#confetti');
   box.innerHTML = '';
-  const colors = ['#8b5cf6', '#22d3ee', '#34d399', '#fbbf24', '#f472b6'];
+  const colors = ['#ff2b3a', '#ff2b3a', '#c8081c', '#ffffff', '#7a0614'];
   for (let k = 0; k < 36; k++) {
     const i = document.createElement('i');
     const ang = (Math.PI * 2 * k) / 36 + Math.random() * 0.4;
@@ -440,6 +509,8 @@ window.sjm.onDone((d) => {
   }
   S.outPath = d.output;
   $('#ringFg').style.strokeDashoffset = 0;
+  setTicks(100);
+  $('#barFill').style.width = '100%';
   $('#pPct').textContent = '100';
   const before = d.inSize, after = d.outSize;
   // compara com a parte do original que foi mantida (justo quando houve corte)
@@ -453,18 +524,22 @@ window.sjm.onDone((d) => {
     countUp($('#dAfter'), after, (v) => fmtSize(v), 1100);
     $('#dPath').textContent = d.output;
     $('#dPath').title = d.output;
-    const trimmedNote = keptFrac < 0.995 ? ' <span class="muted" style="font-size:13px;font-weight:400">(vs. o trecho original)</span>' : '';
+    const trimmedNote = keptFrac < 0.995 ? '<span class="sub">comparado ao trecho original</span>' : '';
     if (saved > 0) {
-      $('#doneTitle').textContent = 'Pronto! ✨';
-      $('#dSaved').innerHTML = `Ficou <span class="pct" id="pctN">0</span><span class="pct">%</span> menor${trimmedNote}`;
+      $('#doneTitle').textContent = 'PRONTO';
+      $('#dSaved').innerHTML = `<span class="pct"><span id="pctN">0</span>%</span><span>MENOR${trimmedNote}</span>`;
       countUp($('#pctN'), saved, (v) => String(Math.round(v)), 1100);
       confetti();
     } else {
-      $('#doneTitle').textContent = 'Concluído';
-      $('#dSaved').innerHTML = 'Esse vídeo já estava bem otimizado.<br><span class="muted" style="font-size:14px;font-weight:400">Tente “Menor tamanho” ou escolha um tamanho exato menor.</span>';
+      $('#doneTitle').textContent = 'CONCLUÍDO';
+      $('#dSaved').innerHTML = '<span>ESSE VÍDEO JÁ ESTAVA BEM OTIMIZADO<span class="sub">Tente “Menor tamanho” ou um tamanho exato menor.</span></span>';
     }
   }, 450);
 });
+
+$('#btnMin').addEventListener('click', () => window.sjm.win.minimise());
+$('#btnMax').addEventListener('click', () => window.sjm.win.toggleMax());
+$('#btnClose').addEventListener('click', () => window.sjm.win.close());
 
 $('#btnOpenFolder').addEventListener('click', () => window.sjm.reveal(S.outPath));
 $('#btnPlayOut').addEventListener('click', () => window.sjm.open(S.outPath));
@@ -473,6 +548,7 @@ $('#btnChange').addEventListener('click', backHome);
 
 function backHome() {
   if (S.busy) return;
+  setFullscreen(false);
   vid.pause(); vid.removeAttribute('src'); vid.load();
   S.info = null;
   show('screenHome');
